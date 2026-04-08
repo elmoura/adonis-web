@@ -1,0 +1,9 @@
+---
+alwaysApply: true
+---
+
+## Descrição
+
+**Documentação da API (referência para implementação):** durante o desenvolvimento, consulte sempre que necessário a documentação interativa em `http://localhost:3000/docs` (Hermes API / OpenAPI).
+
+Haverá sempre uma barra lateral nas páginas da aplicação. O conteúdo central será dinâmico de acordo com a página renderizada. Sempre componentize elementos que podem ser reutilizados. Utilize sempre as melhores praticas de desenvolvimento para front-end.

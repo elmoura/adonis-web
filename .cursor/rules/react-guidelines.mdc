@@ -1,0 +1,632 @@
+---
+description: Regras de desenvolvimento para plataforma de agentes de IA para atendimento comercial via WhatsApp
+globs: src/**/*.{ts,tsx}
+alwaysApply: true
+trigger: Ao criar ou modificar qualquer componente, página, hook, serviço ou agente relacionado ao sistema de atendimento
+---
+
+# 🤖 Plataforma de Agentes de IA para Atendimento Comercial
+
+## 📚 Documentação da API
+
+Durante o desenvolvimento, use como referência a documentação interativa da API em **`http://localhost:3000/docs`** (OpenAPI / Hermes).
+
+## 🎯 Contexto do Domínio
+Esta aplicação gerencia **agentes de IA** que atendem leads via WhatsApp. Os agentes são configuráveis por negócio, podem ter personalidade definida, fluxos de conversa e integração com sistemas externos (CRM, pedidos, etc.). O usuário final (admin) cria e gerencia esses agentes, monitora conversas e analisa métricas de atendimento.
+
+### Entidades Principais:
+- **Agent**: Configuração do agente (nome, personalidade, prompt base, integrações)
+- **Conversation**: Thread de conversa entre um lead e um agente
+- **Message**: Mensagens trocadas na conversa
+- **Customer**: Contato que está sendo atendido
+- **Organization**: Negócio dono do agente
+
+---
+
+## 📦 Stack Tecnológica
+
+| Categoria | Tecnologia |
+|-----------|------------|
+| **Framework** | React 18+ + TypeScript + Vite |
+| **Estilização** | TailwindCSS + Radix UI (componentes acessíveis) |
+| **Estado HTTP** | @tanstack/react-query |
+| **Estado global/local compartilhado** | Jotai |
+| **Formulários** | react-hook-form + zod (validação) |
+| **Testes** | Vitest + React Testing Library + MSW |
+| **Linting** | ESLint + Prettier |
+| **Roteamento** | React Router v6 |
+
+---
+
+## 🎨 Design Guidelines
+
+Queremos uma aparência moderna, corporativa e sofisticada na aplicação, gerando uma impressão de qualidade de UX/UI. Utilizaremos componentes com aparência e implementação moderna. Utilize gradientes sempre que possível para criar a sensação de sofisticação. Use como referência sempre uma experiência _world-class software_, com referência de design de grandes empresas como Vercel, Apple, Google, AirBnB, X, Instagram, Notion. Preze sempre pela boa aparência da UI. A barra de design é alta, e os clientes são exigentes, precisamos mostrar modernidade e sofisticação.
+
+### Estética
+- **Moderna e corporativa**: Clean, espaçamento médio, cantos arredondados
+- **Gradientes sutis**: Use gradientes em cards, botões primários e cabeçalhos, backgrounds
+- **Efeitos**: Sombras suaves (`shadow-md` ou `shadow-lg`), transições de hover
+- **Ícones**: Implemente sempre que possível ícones da biblioteca `phosphor-react` (Phosphor Icons)
+
+### Cores
+```css
+/* Cores principais */
+primary: #003CFF      /* Azul vibrante para ações principais */
+primary-dark: #0029CC /* Hover de botões primários */
+primary-light: #E6EDFF /* Fundos suaves para seleção/hover */
+
+/* Neutros */
+background: #F8FAFC   /* Fundo geral */
+surface: #FFFFFF      /* Cards, modais, formulários */
+border: #E2E8F0       /* Bordas suaves */
+text-primary: #0F172A /* Texto principal */
+text-secondary: #475569 /* Texto secundário */
+text-muted: #94A3B8   /* Texto menos importante */
+
+/* Status */
+success: #10B981
+warning: #F59E0B
+error: #EF4444
+info: #3B82F6
+```
+
+### Componentes Radix UI Priorizados
+Sempre verifique se o componente desejado existe no Radix UI antes de implementar do zero:
+
+| Necessidade | Componente Radix |
+|-------------|------------------|
+| Modal/Dialog | `@radix-ui/react-dialog` |
+| Dropdown | `@radix-ui/react-dropdown-menu` |
+| Tabs | `@radix-ui/react-tabs` |
+| Accordion | `@radix-ui/react-accordion` |
+| Tooltip | `@radix-ui/react-tooltip` |
+| Select | `@radix-ui/react-select` |
+| Checkbox | `@radix-ui/react-checkbox` |
+| Switch | `@radix-ui/react-switch` |
+| Radio Group | `@radix-ui/react-radio-group` |
+| Slider | `@radix-ui/react-slider` |
+
+Verifique também 
+
+---
+
+## 📁 Estrutura de Pastas (Completa)
+
+```
+src/
+├── assets/                      # Imagens, ícones, SVGs
+│
+├── core/                        # Lógica de negócio pura (sem React)
+│   ├── models/                  # Tipos e interfaces do domínio
+│   │   ├── agent.ts             # AgentConfig, AgentStatus, AgentType
+│   │   ├── conversation.ts      # Conversation, Message, MessageRole
+│   │   ├── lead.ts              # Lead, LeadStatus
+│   │   └── business.ts          # Business, BusinessSettings
+│   │
+│   ├── services/                # Lógica de negócio (sem HTTP)
+│   │   ├── agentService.ts      # Validação de config, sanitização
+│   │   └── conversationService.ts # Processamento de mensagens
+│   │
+│   └── utils/                   # Funções utilitárias puras
+│       ├── formatters.ts        # Formatação de data, telefone
+│       └── validators.ts        # Validações reutilizáveis
+│
+├── shared/                      # Código reutilizável entre features
+│   ├── api/                     # Camada HTTP
+│   │   ├── httpClient.ts        # Fetch com interceptors (auth, error)
+│   │   ├── agentApi.ts          # Endpoints: createAgent, listAgents, etc.
+│   │   └── conversationApi.ts   # Endpoints: sendMessage, getConversations
+│   │
+│   ├── components/              # Atomic Design
+│   │   ├── atoms/               # Componentes base
+│   │   │   ├── Button/
+│   │   │   │   ├── Button.tsx
+│   │   │   │   └── Button.spec.tsx
+│   │   │   ├── Input/
+│   │   │   │   ├── Input.tsx
+│   │   │   │   └── Input.spec.tsx
+│   │   │   ├── Badge/
+│   │   │   ├── Avatar/
+│   │   │   └── Icon/
+│   │   │
+│   │   ├── molecules/           # Combinações de átomos
+│   │   │   ├── AgentCard/
+│   │   │   ├── MessageBubble/
+│   │   │   ├── StatusBadge/
+│   │   │   └── SearchBar/
+│   │   │
+│   │   └── organisms/           # Seções complexas
+│   │       ├── Header/
+│   │       ├── Sidebar/
+│   │       ├── AgentConfigForm/
+│   │       └── ConversationList/
+│   │
+│   ├── hooks/                   # Hooks compartilhados
+│   │   ├── useAgents.ts         # useQuery para listar agentes
+│   │   ├── useCreateAgent.ts    # useMutation para criar agente
+│   │   ├── useConversation.ts   # useQuery para conversa
+│   │   ├── useSendMessage.ts    # useMutation para enviar mensagem
+│   │   └── useDebounce.ts
+│   │
+│   ├── lib/                     # Configurações de bibliotecas
+│   │   ├── react-query.ts       # QueryClient config
+│   │   └── react-router.ts      # Router config
+│   │
+│   └── types/                   # Tipos compartilhados (não domínio)
+│       ├── api.types.ts         # Response/Request genéricos
+│       └── navigation.types.ts  # Tipos de rotas
+│
+├── pages/                       # Páginas da aplicação
+│   ├── agents/                  # Gestão de agentes
+│   │   ├── components/
+│   │   │   ├── AgentForm/
+│   │   │   ├── AgentList/
+│   │   │   └── AgentDetail/
+│   │   ├── hooks/
+│   │   │   ├── useAgentForm.ts  # React Hook Form + Zod
+│   │   │   └── useAgentDetail.ts
+│   │   ├── AgentsPage.tsx       # Listagem de agentes
+│   │   ├── CreateAgentPage.tsx  # Criação de agente
+│   │   ├── EditAgentPage.tsx    # Edição de agente
+│   │   └── AgentDetailPage.tsx  # Detalhes do agente
+│   │
+│   ├── conversations/           # Monitoramento de conversas
+│   │   ├── components/
+│   │   │   ├── ChatWindow/
+│   │   │   ├── MessageInput/
+│   │   │   └── ConversationSidebar/
+│   │   ├── hooks/
+│   │   │   └── useChat.ts
+│   │   ├── ConversationsPage.tsx
+│   │   └── ConversationDetailPage.tsx
+│   │
+│   ├── leads/                   # Gestão de leads
+│   │   ├── components/
+│   │   │   ├── LeadTable/
+│   │   │   └── LeadFilters/
+│   │   ├── LeadsPage.tsx
+│   │   └── LeadDetailPage.tsx
+│   │
+│   └── dashboard/               # Dashboard com métricas
+│       ├── components/
+│       │   ├── MetricsCards/
+│       │   ├── ConversationChart/
+│       │   └── AgentPerformance/
+│       └── DashboardPage.tsx
+│
+├── router.tsx                   # Configuração de rotas React Router
+├── App.tsx
+└── main.tsx
+```
+
+---
+
+## 📋 Regras de Implementação
+
+### 1. Componentes (Atoms + Fields Pattern)
+
+**Regra:** Para cada átomo de input (input, textarea, select, checkboxes), crie um componente puro e um componente Field wrapper.
+
+**Exemplo: Input Component**
+
+```tsx
+// shared/components/atoms/Input/Input.tsx
+import { forwardRef, InputHTMLAttributes } from 'react';
+import { cn } from '@/shared/utils/cn';
+
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  error?: string;
+  label?: string;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ className, error, label, id, ...props }, ref) => {
+    const inputId = id || label?.toLowerCase().replace(/\s/g, '-');
+
+    return (
+      <div className="w-full">
+        {label && (
+          <label htmlFor={inputId} className="mb-1 block text-sm font-medium text-text-primary">
+            {label}
+          </label>
+        )}
+        <input
+          ref={ref}
+          id={inputId}
+          className={cn(
+            'w-full rounded-lg border border-border bg-surface px-4 py-2 text-text-primary',
+            'placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary',
+            error && 'border-error focus:border-error focus:ring-error',
+            className
+          )}
+          {...props}
+        />
+        {error && <p className="mt-1 text-sm text-error">{error}</p>}
+      </div>
+    );
+  }
+);
+
+Input.displayName = 'Input';
+```
+
+```tsx
+// shared/components/atoms/Input/InputField.tsx
+import { Controller, FieldValues, Path, UseFormReturn } from 'react-hook-form';
+import { Input, InputProps } from './Input';
+
+interface InputFieldProps<T extends FieldValues> extends Omit<InputProps, 'name'> {
+  form: UseFormReturn<T>;
+  name: Path<T>;
+}
+
+export function InputField<T extends FieldValues>({
+  form,
+  name,
+  ...props
+}: InputFieldProps<T>) {
+  const { control, formState } = form;
+  const error = formState.errors[name]?.message as string | undefined;
+
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <Input {...field} {...props} error={error} />
+      )}
+    />
+  );
+}
+```
+
+### 2. Formulários (React Hook Form + Zod)
+
+**Regra:** Sempre crie um hook específico para o formulário da página/feature.
+
+```tsx
+// pages/agents/hooks/useAgentForm.ts
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+
+export const agentFormSchema = z.object({
+  name: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres').max(50),
+  description: z.string().max(500).optional(),
+  persona: z.enum(['friendly', 'professional', 'humorous']),
+  welcomeMessage: z.string().min(10, 'Mensagem de boas-vindas deve ter no mínimo 10 caracteres'),
+  businessId: z.string().min(1, 'Selecione um negócio'),
+  isActive: z.boolean().default(true),
+});
+
+export type AgentFormData = z.infer<typeof agentFormSchema>;
+
+export const useAgentForm = (defaultValues?: Partial<AgentFormData>) => {
+  return useForm<AgentFormData>({
+    resolver: zodResolver(agentFormSchema),
+    defaultValues: {
+      isActive: true,
+      persona: 'friendly',
+      ...defaultValues,
+    },
+  });
+};
+```
+
+### 3. APIs e Hooks (React Query)
+
+**Regra:** Hooks de query/mutation devem estar em `shared/hooks/` e usar os services de API.
+
+### 3.1 Encapsulamento obrigatório de HTTP com hooks próprios
+
+**Regra obrigatória:** chamadas HTTP **não** devem ser feitas diretamente dentro de componentes/páginas (`useEffect`, handlers de botão, etc.).
+
+- Toda integração HTTP deve ser encapsulada em **hook próprio do projeto** usando `@tanstack/react-query`.
+- O componente deve consumir apenas o hook (`useQuery`, `useMutation`) e estados derivados (`data`, `isPending`, `isError`, `error`).
+- A camada de API (`shared/api/*`) continua responsável por construir a requisição e retornar dados tipados.
+- Benefícios esperados: cache consistente, invalidação centralizada, retries, deduplicação de requests e melhor UX para loading/erro.
+
+**Não fazer:**
+
+```tsx
+// ❌ errado: HTTP direto no componente
+useEffect(() => {
+  fetch('/api/agents').then(/* ... */);
+}, []);
+```
+
+**Fazer:**
+
+```tsx
+// ✅ certo: componente usa hook da feature/shared hooks
+const { data, isPending, isError } = useAgents();
+```
+
+### 3.2 Gerenciamento de estado com Jotai (limpeza obrigatória)
+
+**Regra obrigatória:** para estado global/compartilhado, utilizar **Jotai** (`atom`, `useAtom`, `useSetAtom`, `useAtomValue`) em vez de criar stores ad-hoc.
+
+- Use atoms pequenos e coesos (por domínio/feature), evitando "mega-atom" com muitos campos não relacionados.
+- Sempre planeje o ciclo de vida do estado e **limpe estados transitórios** ao sair da tela/fluxo (ex.: filtros temporários, seleção, drafts, estado de modal/wizard).
+- Em fluxos sensíveis (auth, tenant, OAuth, formulários longos), zere explicitamente o atom em `cleanup` de `useEffect`, em ações de cancelamento e em logout.
+- Evite manter dados duplicados em Jotai e React Query ao mesmo tempo; dados remotos devem permanecer no React Query, usando Jotai apenas para estado de UI e orquestração.
+- Sempre remover referências/states "em aberto" para não acumular dados em memória entre navegações.
+
+**Exemplo de limpeza:**
+
+```tsx
+useEffect(() => {
+  return () => {
+    resetOrganizationUiStateAtom(); // limpa estado ao desmontar a tela
+  };
+}, [resetOrganizationUiStateAtom]);
+```
+
+```tsx
+// shared/api/agentApi.ts
+import { httpClient } from './httpClient';
+import { Agent, AgentFormData } from '@/core/models/agent';
+
+export const agentApi = {
+  list: async (): Promise<Agent[]> => {
+    const response = await httpClient.get('/agents');
+    return response.data;
+  },
+
+  getById: async (id: string): Promise<Agent> => {
+    const response = await httpClient.get(`/agents/${id}`);
+    return response.data;
+  },
+
+  create: async (data: AgentFormData): Promise<Agent> => {
+    const response = await httpClient.post('/agents', data);
+    return response.data;
+  },
+
+  update: async (id: string, data: Partial<AgentFormData>): Promise<Agent> => {
+    const response = await httpClient.patch(`/agents/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: string): Promise<void> => {
+    await httpClient.delete(`/agents/${id}`);
+  },
+};
+```
+
+```tsx
+// shared/hooks/useAgents.ts
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { agentApi } from '@/shared/api/agentApi';
+import { AgentFormData } from '@/pages/agents/hooks/useAgentForm';
+
+export const AGENTS_QUERY_KEY = ['agents'];
+
+export const useAgents = () => {
+  return useQuery({
+    queryKey: AGENTS_QUERY_KEY,
+    queryFn: agentApi.list,
+  });
+};
+
+export const useCreateAgent = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: agentApi.create,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
+    },
+  });
+};
+
+export const useUpdateAgent = (id: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: Partial<AgentFormData>) => agentApi.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ['agents', id] });
+    },
+  });
+};
+```
+
+### 4. Testes (Vitest + RTL)
+
+```tsx
+// pages/agents/CreateAgentPage.spec.tsx
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { CreateAgentPage } from './CreateAgentPage';
+import { useCreateAgent } from '@/shared/hooks/useAgents';
+import { MemoryRouter } from 'react-router-dom';
+
+vi.mock('@/shared/hooks/useAgents');
+
+describe('CreateAgentPage', () => {
+  const mockCreateAgent = vi.fn();
+
+  beforeEach(() => {
+    vi.mocked(useCreateAgent).mockReturnValue({
+      mutateAsync: mockCreateAgent,
+      isPending: false,
+    } as any);
+  });
+
+  it('should create agent when form is submitted', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter>
+        <CreateAgentPage />
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByLabelText(/nome/i), 'Meu Agente');
+    await user.type(screen.getByLabelText(/mensagem de boas-vindas/i), 'Olá! Como posso ajudar?');
+    await user.click(screen.getByRole('button', { name: /criar/i }));
+
+    await waitFor(() => {
+      expect(mockCreateAgent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Meu Agente',
+          welcomeMessage: 'Olá! Como posso ajudar?',
+        })
+      );
+    });
+  });
+
+  it('should show validation errors for empty fields', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter>
+        <CreateAgentPage />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole('button', { name: /criar/i }));
+
+    expect(await screen.findByText(/nome deve ter no mínimo 3 caracteres/i)).toBeInTheDocument();
+    expect(await screen.findByText(/mensagem de boas-vindas deve ter/i)).toBeInTheDocument();
+  });
+});
+```
+
+### 5. Configuração de Rotas
+
+```tsx
+// router.tsx
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { DashboardPage } from '@/pages/dashboard/DashboardPage';
+import { AgentsPage } from '@/pages/agents/AgentsPage';
+import { CreateAgentPage } from '@/pages/agents/CreateAgentPage';
+import { ConversationsPage } from '@/pages/conversations/ConversationsPage';
+import { LeadsPage } from '@/pages/leads/LeadsPage';
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <DashboardPage />,
+  },
+  {
+    path: '/agents',
+    children: [
+      { index: true, element: <AgentsPage /> },
+      { path: 'new', element: <CreateAgentPage /> },
+      { path: ':id', element: <AgentDetailPage /> },
+      { path: ':id/edit', element: <EditAgentPage /> },
+    ],
+  },
+  {
+    path: '/conversations',
+    children: [
+      { index: true, element: <ConversationsPage /> },
+      { path: ':id', element: <ConversationDetailPage /> },
+    ],
+  },
+  {
+    path: '/leads',
+    children: [
+      { index: true, element: <LeadsPage /> },
+      { path: ':id', element: <LeadDetailPage /> },
+    ],
+  },
+]);
+
+export const AppRoutes = () => <RouterProvider router={router} />;
+```
+
+---
+
+## 🚀 Fluxo para Criar uma Nova Feature
+
+Ao criar uma nova feature (ex: "gestão de templates de mensagem"), siga este checklist:
+
+1. **Crie a estrutura de pastas** em `pages/[feature-name]/`
+   - `components/` - componentes específicos
+   - `hooks/` - hooks de formulário e lógica específica
+   - `[FeatureName]Page.tsx` - página principal
+
+2. **Defina os modelos/types** em `core/models/`
+   - Se nova entidade, crie `[entity].ts` com interfaces e tipos
+
+3. **Crie o service API** em `shared/api/`
+   - Métodos: `list`, `getById`, `create`, `update`, `delete`
+
+4. **Crie os hooks de query/mutation** em `shared/hooks/`
+   - `use[Entity]s` para listagem
+   - `useCreate[Entity]`, `useUpdate[Entity]` para mutações
+
+5. **Crie o hook de formulário** em `pages/[feature]/hooks/`
+   - Schema Zod + React Hook Form
+
+6. **Construa os componentes**
+   - Se reutilizáveis, vá para `shared/components/` (atoms/molecules/organisms)
+   - Se específicos, mantenha em `pages/[feature]/components/`
+
+7. **Implemente a página principal**
+   - Use os hooks de query para dados
+   - Use os hooks de formulário para criação/edição
+   - Aplique Tailwind + Radix UI
+
+8. **Teste tudo**
+   - Testes de hook (zod schema validation)
+   - Testes de componente (RTL)
+   - Testes de integração (MSW para mocks)
+
+9. **Adicione a rota** em `router.tsx`
+   ```tsx
+   import { FeaturePage } from '@/pages/feature/FeaturePage';
+   // adicione no router
+   { path: '/feature', element: <FeaturePage /> }
+   ```
+
+---
+
+## ⚠️ Lembretes Importantes
+
+| Regra | Explicação |
+|-------|------------|
+| **Não colocar lógica de negócio em componentes** | Componentes devem ser apenas para UI. Use `core/services/` para regras de negócio |
+| **Nunca chamar hooks condicionalmente** | Hooks devem ser chamados no topo do componente, nunca dentro de ifs ou loops |
+| **Tratar erros de API** | Use `onError` no useMutation ou try/catch com toast de erro |
+| **Sempre testar cenários de erro** | Teste o que acontece quando API falha, dados vazios, etc. |
+| **Usar Path Aliases** | `@/core`, `@/shared`, `@/pages` (configurado no vite.config.ts) |
+| **Priorizar Radix UI** | Antes de criar um componente do zero, verifique se existe no Radix |
+| **Componentes Field** | Sempre crie `*Field` wrapper para integrar com react-hook-form |
+| **Tailwind classes organizadas** | Use plugin `prettier-plugin-tailwindcss` para ordenar classes |
+| **Cores com Tailwind** | Use as cores definidas nas Design Guidelines via `tailwind.config.ts` |
+
+---
+
+## 🔧 Configuração do Tailwind (referência)
+
+```js
+// tailwind.config.js
+module.exports = {
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: '#003CFF',
+          dark: '#0029CC',
+          light: '#E6EDFF',
+        },
+        text: {
+          primary: '#0F172A',
+          secondary: '#475569',
+          muted: '#94A3B8',
+        },
+        surface: '#FFFFFF',
+        background: '#F8FAFC',
+        border: '#E2E8F0',
+      },
+    },
+  },
+  plugins: [],
+};
+```
