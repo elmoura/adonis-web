@@ -1,5 +1,6 @@
 import { IconContext } from "phosphor-react";
 import { Outlet } from "react-router-dom";
+import { MetaOauthHandoffBridge } from "../../MetaOauthHandoffBridge";
 import { Sidebar, type SidebarItem } from "../Sidebar/Sidebar";
 
 const menuItems: SidebarItem[] = [
@@ -13,12 +14,13 @@ const menuItems: SidebarItem[] = [
 export function AppLayout() {
   return (
     <IconContext.Provider value={{ size: 16 }}>
+      <MetaOauthHandoffBridge />
       <div className="min-h-screen bg-background text-text-primary">
         <div className="flex min-h-screen">
           <Sidebar items={menuItems} />
 
           <div className="flex flex-1 flex-col">
-            <main className="flex-1 p-6 md:p-8">
+            <main className="flex-1 p-4 sm:p-5 md:p-6">
               <Outlet />
             </main>
           </div>

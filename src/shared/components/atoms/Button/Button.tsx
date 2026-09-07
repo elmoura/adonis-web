@@ -10,7 +10,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Estilo visual (default: primary = gradiente corporativo). */
+  /** Estilo visual (default: primary dark). */
   variant?: ButtonVariant;
   /** Tamanho do padding e tipografia. */
   size?: ButtonSize;
@@ -26,50 +26,34 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rightIcon?: ReactNode;
 }
 
-/**
- * Gradiente explícito (sem depender só do tailwind.config).
- * Azul corporativo → centro mais claro (sem indigo escuro no meio).
- */
-const PRIMARY_GRADIENT =
-  "bg-[linear-gradient(128deg,#155DFC_0%,#3B82F6_38%,#60A5FA_58%,#5B6CFF_100%)]";
-
 const variantClasses: Record<ButtonVariant, string> = {
   primary: cn(
-    "relative isolate overflow-hidden border-0",
-    // Contraste garantido: texto sempre branco sobre o gradiente
-    "text-white [color-scheme:light]",
-    "[text-shadow:0_1px_1px_rgba(0,0,0,0.1)]",
-    PRIMARY_GRADIENT,
-    "shadow-lg shadow-[#2563EB]/30",
-    "ring-1 ring-inset ring-white/35",
-    "before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-[inherit]",
-    "before:bg-gradient-to-t before:from-transparent before:to-white/22 before:opacity-0 before:transition-opacity before:duration-200",
-    "hover:shadow-xl hover:shadow-[#3B82F6]/35 hover:before:opacity-100",
-    "active:scale-[0.98] active:shadow-md",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-    "disabled:opacity-60 disabled:shadow-none disabled:before:opacity-0 disabled:active:scale-100",
+    "border border-[#111111] bg-[#111111] text-white",
+    "hover:bg-white hover:text-[#111111] hover:scale-110",
+    "active:bg-[#2c6415] active:text-white active:scale-[0.85]",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/40 focus-visible:ring-offset-2",
+    "disabled:opacity-55 disabled:hover:scale-100 disabled:active:scale-100",
   ),
   secondary: cn(
-    "border border-border bg-surface text-text-primary shadow-sm",
-    "ring-1 ring-transparent",
-    "hover:border-primary/25 hover:bg-primary-light/60 hover:shadow-md",
-    "active:scale-[0.99]",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2",
+    "border border-[#111111] bg-transparent text-[#111111]",
+    "hover:scale-110",
+    "active:scale-[0.85]",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]/30 focus-visible:ring-offset-2",
     "disabled:opacity-50",
   ),
   ghost: cn(
     "border-0 bg-transparent text-primary",
-    "hover:bg-primary-light/70",
-    "active:scale-[0.99]",
+    "hover:bg-black/5",
+    "active:scale-[0.9]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2",
     "disabled:opacity-50",
   ),
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "min-h-9 rounded-lg px-3 py-2 text-xs font-semibold",
-  md: "min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold",
-  lg: "min-h-12 rounded-xl px-5 py-3 text-base font-semibold",
+  sm: "min-h-9 rounded px-3 py-2 text-xs font-normal",
+  md: "min-h-11 rounded px-3.5 py-2.5 text-sm font-normal",
+  lg: "min-h-12 rounded px-4 py-3 text-base font-normal",
 };
 
 const innerGapClasses: Record<ButtonSize, string> = {
@@ -80,7 +64,7 @@ const innerGapClasses: Record<ButtonSize, string> = {
 
 /** Cor do rótulo/ícones por variante (herdam `currentColor` nos SVGs). */
 const contentToneClasses: Record<ButtonVariant, string> = {
-  primary: "text-white [&_svg]:text-white",
+  primary: "text-inherit [&_svg]:text-current",
   secondary: "text-text-primary [&_svg]:text-text-primary",
   ghost: "text-primary [&_svg]:text-primary",
 };

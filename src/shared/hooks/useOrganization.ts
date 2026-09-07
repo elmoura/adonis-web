@@ -11,11 +11,14 @@ export const ORGANIZATION_USERS_QUERY_KEY = ["organization", "users"] as const;
 
 export function useOrganizationAuthContext() {
   const token = getAccessToken();
-  const orgId = token ? readJwtPayload(token)?.org ?? null : null;
+  const payload = token ? readJwtPayload(token) : null;
+  const orgId = payload?.org ?? null;
+  const userId = payload?.sub ?? null;
 
   return {
     token,
     orgId,
+    userId,
     isAuthenticated: Boolean(token && orgId),
   };
 }

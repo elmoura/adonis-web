@@ -41,9 +41,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             aria-invalid={error ? true : undefined}
             className={cn(
-              "w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-text-primary shadow-sm transition",
+              "w-full rounded-md border border-border bg-surfaceAlt px-4 py-2.5 text-sm text-text-primary transition",
               "placeholder:text-text-muted",
-              "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25",
+              "focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-[#111111]/20",
               error ? "border-error focus:border-error focus:ring-error/25" : null,
               leadingIcon ? "pl-10" : null,
               className,

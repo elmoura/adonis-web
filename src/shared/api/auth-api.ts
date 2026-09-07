@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "../lib/api-base-url";
+import { hermesFetch } from "./hermes-client";
 
 export type LoginCredentials = {
   email: string;
@@ -29,9 +29,10 @@ function messageFromBody(body: NestErrorBody): string {
 export async function loginWithPassword(
   credentials: LoginCredentials,
 ): Promise<LoginResponse> {
-  const base = getApiBaseUrl();
-  const res = await fetch(`${base}/auth/login`, {
+  const res = await hermesFetch({
+    path: "/auth/login",
     method: "POST",
+    redirectOnUnauthorized: false,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       email: credentials.email,

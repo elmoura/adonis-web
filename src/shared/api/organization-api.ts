@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "../lib/api-base-url";
+import { hermesFetch } from "./hermes-client";
 
 export type OrganizationDetail = {
   _id: string;
@@ -7,6 +7,19 @@ export type OrganizationDetail = {
   planType: string;
   createdAt: string;
   updatedAt: string;
+  /** Indica token persistido no servidor (o valor do token nunca vem na API). */
+  hasWhatsappIntegration: boolean;
+  whatsappTokenExpiresAt: string | null;
+  facebookBusinessId: string | null;
+  whatsappNumbers: Array<{
+    metaPhoneNumberId: string;
+    displayPhoneNumber: string;
+    verifiedName?: string;
+    qualityRating?: string;
+    codeVerificationStatus?: string;
+    nameStatus?: string;
+  }>;
+  whatsappTokenLastRefreshedAt: string | null;
 };
 
 export type OrganizationUser = {
@@ -43,12 +56,10 @@ function errorMessage(body: NestErrorBody, fallback: string): string {
 }
 
 async function authGet<T>(path: string, token: string, fallbackError: string): Promise<T> {
-  const base = getApiBaseUrl();
-  const res = await fetch(`${base}${path}`, {
+  const res = await hermesFetch({
+    path,
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
   });
 
   const data = (await res.json().catch(() => ({}))) as T | NestErrorBody;

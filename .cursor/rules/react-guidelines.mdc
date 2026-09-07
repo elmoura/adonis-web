@@ -40,35 +40,7 @@ Esta aplicação gerencia **agentes de IA** que atendem leads via WhatsApp. Os a
 
 ## 🎨 Design Guidelines
 
-Queremos uma aparência moderna, corporativa e sofisticada na aplicação, gerando uma impressão de qualidade de UX/UI. Utilizaremos componentes com aparência e implementação moderna. Utilize gradientes sempre que possível para criar a sensação de sofisticação. Use como referência sempre uma experiência _world-class software_, com referência de design de grandes empresas como Vercel, Apple, Google, AirBnB, X, Instagram, Notion. Preze sempre pela boa aparência da UI. A barra de design é alta, e os clientes são exigentes, precisamos mostrar modernidade e sofisticação.
-
-### Estética
-- **Moderna e corporativa**: Clean, espaçamento médio, cantos arredondados
-- **Gradientes sutis**: Use gradientes em cards, botões primários e cabeçalhos, backgrounds
-- **Efeitos**: Sombras suaves (`shadow-md` ou `shadow-lg`), transições de hover
-- **Ícones**: Implemente sempre que possível ícones da biblioteca `phosphor-react` (Phosphor Icons)
-
-### Cores
-```css
-/* Cores principais */
-primary: #003CFF      /* Azul vibrante para ações principais */
-primary-dark: #0029CC /* Hover de botões primários */
-primary-light: #E6EDFF /* Fundos suaves para seleção/hover */
-
-/* Neutros */
-background: #F8FAFC   /* Fundo geral */
-surface: #FFFFFF      /* Cards, modais, formulários */
-border: #E2E8F0       /* Bordas suaves */
-text-primary: #0F172A /* Texto principal */
-text-secondary: #475569 /* Texto secundário */
-text-muted: #94A3B8   /* Texto menos importante */
-
-/* Status */
-success: #10B981
-warning: #F59E0B
-error: #EF4444
-info: #3B82F6
-```
+Siga [essas guidelines](./DESIGN.md)
 
 ### Componentes Radix UI Priorizados
 Sempre verifique se o componente desejado existe no Radix UI antes de implementar do zero:

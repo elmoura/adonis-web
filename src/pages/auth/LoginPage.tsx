@@ -22,24 +22,24 @@ export function LoginPage() {
     <IconContext.Provider value={{ size: 20, weight: "duotone" }}>
       <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(0,60,255,0.18),transparent)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(255,86,0,0.12),transparent)]"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-fin/10 blur-3xl"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-indigo-500/15 blur-3xl"
+          className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-black/10 blur-3xl"
           aria-hidden
         />
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
           <div className="mb-8 flex flex-col items-center text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-gradient text-lg font-bold text-white shadow-lg shadow-primary/30">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-fin text-lg font-bold text-white">
               F
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
+            <h1 className="text-2xl font-normal tracking-[-0.48px] text-text-primary sm:text-3xl">
               Falae
             </h1>
             <p className="mt-2 max-w-sm text-sm text-text-secondary">
@@ -50,12 +50,11 @@ export function LoginPage() {
 
           <div
             className={cn(
-              "w-full max-w-md rounded-2xl border border-border/80 bg-surface/95 p-8 shadow-xl shadow-slate-900/5 backdrop-blur-sm",
-              "ring-1 ring-white/60",
+              "w-full max-w-md rounded-lg border border-border bg-surfaceAlt p-6 sm:p-8",
             )}
           >
             <div className="mb-6 flex items-center gap-2 text-sm font-medium text-text-primary">
-              <Sparkle className="text-primary" size={20} weight="fill" />
+              <Sparkle className="text-fin" size={20} weight="fill" />
               Acesso à conta
             </div>
 
@@ -110,14 +109,14 @@ export function LoginPage() {
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary/30"
+                    className="h-4 w-4 rounded border-border text-fin focus:ring-black/20"
                     {...register("rememberMe")}
                   />
                   Manter conectado
                 </label>
                 <button
                   type="button"
-                  className="text-sm font-medium text-primary transition hover:text-primary-dark"
+                  className="text-sm font-medium text-text-primary transition hover:text-fin"
                 >
                   Esqueceu a senha?
                 </button>
@@ -142,7 +141,7 @@ export function LoginPage() {
                 href="http://localhost:3000/docs"
                 target="_blank"
                 rel="noreferrer"
-                className="font-medium text-primary underline-offset-2 hover:underline"
+                className="font-medium text-text-primary underline-offset-2 hover:text-fin hover:underline"
               >
                 localhost:3000/docs
               </a>
@@ -152,7 +151,7 @@ export function LoginPage() {
           <p className="mt-8 text-center text-sm text-text-secondary">
             <Link
               to="/"
-              className="font-medium text-primary hover:text-primary-dark"
+              className="font-medium text-text-primary hover:text-fin"
             >
               ← Voltar ao início
             </Link>

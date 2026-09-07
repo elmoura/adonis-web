@@ -1,43 +1,52 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { getAccessToken } from "../../shared/lib/auth-storage";
 import {
   META_OAUTH_MESSAGE_TYPE,
   consumeMetaState,
   finishMetaOauth,
+  getOpenerPostMessageTarget,
 } from "../../shared/lib/meta-oauth";
 import { Button } from "../../shared/components/atoms/Button/Button";
+import {
+  ORGANIZATION_DETAIL_QUERY_KEY,
+  ORGANIZATION_USERS_QUERY_KEY,
+} from "../../shared/hooks/useOrganization";
 
 export function MetaOauthCallbackPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = useState("Finalizando conexão com a Meta...");
   const isPopup = window.opener != null && !window.opener.closed;
 
   useEffect(() => {
     const run = async () => {
-      const error = params.get("error_description") ?? params.get("error");
-      if (error) {
+      const oauthError = params.get("error_description") ?? params.get("error");
+      const code = params.get("code");
+      const state = params.get("state");
+      const pmTarget = getOpenerPostMessageTarget();
+
+      if (oauthError) {
         setStatus("error");
-        setMessage(`Meta retornou erro: ${error}`);
+        setMessage(`Meta retornou erro: ${oauthError}`);
         if (isPopup) {
           window.opener?.postMessage(
             {
               type: META_OAUTH_MESSAGE_TYPE,
               success: false,
-              message: `Meta retornou erro: ${error}`,
+              message: `Meta retornou erro: ${oauthError}`,
             },
-            window.location.origin,
+            pmTarget,
           );
+          window.close();
         }
         return;
       }
 
-      const code = params.get("code");
-      const state = params.get("state");
-      const token = getAccessToken();
-      if (!code || !state || !token) {
+      if (!code || !state) {
         setStatus("error");
         setMessage("Parâmetros OAuth ausentes. Refaça a conexão.");
         if (isPopup) {
@@ -47,58 +56,99 @@ export function MetaOauthCallbackPage() {
               success: false,
               message: "Parâmetros OAuth ausentes. Refaça a conexão.",
             },
-            window.location.origin,
+            pmTarget,
           );
+          window.close();
         }
         return;
       }
 
-      try {
-        const organizationId = consumeMetaState(state);
-        await finishMetaOauth(organizationId, code, token);
-        setStatus("success");
-        setMessage("Conexão com Facebook Business concluída com sucesso.");
-        if (isPopup) {
+      if (isPopup) {
+        try {
+          const consumed = consumeMetaState(state);
+          const token = getAccessToken();
+          if (!token) {
+            throw new Error("Sessão expirada. Faça login novamente e tente de novo.");
+          }
+          await finishMetaOauth(consumed.organizationId, code, state, token);
           window.opener?.postMessage(
             {
               type: META_OAUTH_MESSAGE_TYPE,
               success: true,
-              organizationId,
+              returnPath: consumed.returnPath,
             },
-            window.location.origin,
+            pmTarget,
           );
-          setTimeout(() => window.close(), 300);
+          window.close();
           return;
-        }
-        setTimeout(() => {
-          navigate("/organizacao", { replace: true });
-        }, 1200);
-      } catch (err) {
-        setStatus("error");
-        const errorMessage =
-          err instanceof Error ? err.message : "Falha ao concluir OAuth.";
-        setMessage(errorMessage);
-        if (isPopup) {
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "Falha ao concluir OAuth.";
+          setStatus("error");
+          setMessage(msg);
           window.opener?.postMessage(
             {
               type: META_OAUTH_MESSAGE_TYPE,
               success: false,
-              message: errorMessage,
+              message: msg,
             },
-            window.location.origin,
+            pmTarget,
           );
+          window.close();
+          return;
         }
+      }
+
+      const token = getAccessToken();
+      if (!token) {
+        setStatus("error");
+        setMessage("Sessão expirada. Faça login novamente e tente de novo.");
+        return;
+      }
+
+      let returnPath = "/organizacao";
+      try {
+        const consumed = consumeMetaState(state);
+        returnPath = consumed.returnPath;
+        await finishMetaOauth(consumed.organizationId, code, state, token);
+        await queryClient.invalidateQueries({ queryKey: [...ORGANIZATION_DETAIL_QUERY_KEY] });
+        await queryClient.invalidateQueries({ queryKey: [...ORGANIZATION_USERS_QUERY_KEY] });
+        setStatus("success");
+        setMessage("Conexão com Facebook Business concluída com sucesso.");
+        setTimeout(() => {
+          void navigate(returnPath, { replace: true, state: { metaOauthSuccess: true } });
+        }, 1200);
+      } catch (err) {
+        setStatus("error");
+        setMessage(err instanceof Error ? err.message : "Falha ao concluir OAuth.");
       }
     };
 
     void run();
-  }, [isPopup, navigate, params]);
+  }, [isPopup, navigate, params, queryClient]);
+
+  if (isPopup) {
+    return (
+      <div className="mx-auto flex min-h-[40vh] w-full max-w-2xl items-center justify-center px-4">
+        <p className="text-sm text-text-secondary">Concluindo…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl items-center justify-center px-4">
       <div className="w-full rounded-2xl border border-border bg-surface p-8 text-center shadow-sm">
-        <h1 className="text-xl font-semibold text-text-primary">Conexão Meta</h1>
-        <p className="mt-3 text-sm text-text-secondary">{message}</p>
+        <h1 id="meta-oauth-title" className="text-xl font-semibold text-text-primary">
+          Conexão Meta
+        </h1>
+        <div
+          className="mt-3 text-sm text-text-secondary"
+          role="status"
+          aria-live="polite"
+          aria-busy={status === "loading"}
+          aria-labelledby="meta-oauth-title"
+        >
+          {message}
+        </div>
         {status === "loading" ? (
           <div className="mt-6">
             <Button loading fullWidth>
@@ -114,11 +164,6 @@ export function MetaOauthCallbackPage() {
               </Button>
             </Link>
           </div>
-        ) : null}
-        {isPopup ? (
-          <p className="mt-4 text-xs text-text-muted">
-            Esta janela será fechada automaticamente.
-          </p>
         ) : null}
       </div>
     </div>
